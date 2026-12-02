@@ -1,7 +1,10 @@
 :root {
   --blau: #0b3d6b; --blau-hell: #e6eef6; --text: #1b2733; --grau: #6b7785; --rand: #d3dae2;
   --frei: #e7f5ea; --frei-rand: #8fcf9c; --belegt: #fde7e4; --belegt-rand: #e59a90;
-  --reserve: #fff3d6; --reserve-rand: #e3b84f; --warn: #b3261e;
+  --reserve: #dbe7ff; --reserve-rand: #6f99e8;
+  --drueber: #ffd9a8; --drueber-rand: #f08a1c;
+  --drunter: #fff59a; --drunter-rand: #cdb400;
+  --warn: #b3261e;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
 }
@@ -36,15 +39,29 @@ nav.tabs button[aria-selected="true"] { background: var(--blau); color: #fff; bo
 .kachel.frei { background: var(--frei); border-color: var(--frei-rand); }
 .kachel.belegt { background: var(--belegt); border-color: var(--belegt-rand); }
 .kachel.reserve { background: var(--reserve); border-color: var(--reserve-rand); }
+.kachel.drueber { background: var(--drueber); border-color: var(--drueber-rand); }
+.kachel.drunter { background: var(--drunter); border-color: var(--drunter-rand); }
+.kachel.beide { background: linear-gradient(135deg, var(--drueber) 50%, var(--drunter) 50%); border-color: var(--drueber-rand); }
 .kachel.konflikt { outline: 3px solid var(--warn); }
 .kachel[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--blau); }
 .legende { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: var(--grau); margin: .6rem 0; }
 .legende i { display: inline-block; width: .9rem; height: .9rem; border-radius: .25rem; border: 1px solid; vertical-align: -.1rem; margin-right: .3rem; }
+.farbe.frei { background: var(--frei); border-color: var(--frei-rand); }
+.farbe.belegt { background: var(--belegt); border-color: var(--belegt-rand); }
+.farbe.reserve { background: var(--reserve); border-color: var(--reserve-rand); }
+.farbe.drueber { background: var(--drueber); border-color: var(--drueber-rand); }
+.farbe.drunter { background: var(--drunter); border-color: var(--drunter-rand); }
+.detail h3.unter { margin-top: .6rem; font-size: .9rem; }
 .detail { margin-top: .8rem; }
 .detail h3, .karte h3 { margin: 0 0 .4rem; font-size: 1rem; }
 ul.liste { list-style: none; margin: 0; padding: 0; }
 ul.liste li { display: flex; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid #eef1f4; align-items: baseline; }
 ul.liste .nr { min-width: 2.2rem; font-weight: 700; text-align: right; }
-.tag { font-size: .72rem; background: var(--reserve); border-radius: .8rem; padding: .05rem .5rem; }
+.tag { font-size: .72rem; background: var(--drunter); border-radius: .8rem; padding: .05rem .5rem; }
 .leise { color: var(--grau); }
 .abschnitt { margin-top: 1rem; }
+.pos, .funktion { font-size: .72rem; font-weight: 700; border-radius: .3rem; padding: .05rem .4rem; border: 1px solid var(--rand); background: #fff; }
+.pos.G { background: #e3ecff; border-color: #9db8f0; }
+.funktion.C { background: var(--blau); color: #fff; border-color: var(--blau); }
+.funktion.A { background: var(--blau-hell); border-color: #9db8d6; }
+.kachel sup { font-size: .6rem; margin-left: .1rem; color: var(--grau); }

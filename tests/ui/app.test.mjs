@@ -153,11 +153,37 @@ test('Jahrgangsansicht: Nachbarjahrgänge sperren, übernächste nicht', async (
   await page.click('role=tab[name="Jahrgang"]');
   await page.selectOption('select', '2020');
   const art = (n) => page.locator(`.kachel[data-nummer="${n}"]`).getAttribute('class');
-  assert.match(await art(17), /belegt/);  // 2020 selbst
-  assert.match(await art(5), /belegt/);   // 2019 benachbart
+  assert.match(await art(17), /belegt/);  // 2020 selbst: rot
+  assert.match(await art(5), /drueber/);  // 2019 ist ein Jahrgang drüber (älter): orange
+  assert.match(await art(1), /frei/);
   await page.selectOption('select', '2018');
-  assert.match(await art(5), /belegt/);   // 2019 benachbart zu 2018
+  assert.match(await art(5), /drunter/);  // 2019 ist ein Jahrgang drunter (jünger): gelb
   assert.match(await art(17), /frei/);    // 2020 ist zwei Jahre entfernt
+  await ctx.close();
+});
+
+test('Mannschaftsraster mit Jahrgang: drüber orange, drunter gelb, Reserve blau', async () => {
+  const { page, ctx } = await seite({ gespeichert: true });
+  await page.locator('[data-testid=raster]').waitFor();
+  await page.selectOption('select >> nth=1', '2');   // U8
+  await page.selectOption('select >> nth=2', '2020');
+  const art = (n) => page.locator(`.kachel[data-nummer="${n}"]`).getAttribute('data-art');
+  assert.equal(await art(17), 'belegt');   // gleicher Jahrgang
+  assert.equal(await art(5), 'drueber');   // Ben, Jg. 2019
+  assert.equal(await art(9), 'drueber');   // 2019, nur Training: gilt für die Jahrgangsregel trotzdem
+  assert.equal(await art(40), 'reserve');  // Reserve bleibt blau
+  assert.equal(await art(2), 'frei');
+  await page.click('.kachel[data-nummer="5"]');
+  await page.locator('[data-testid=detail]').getByText('Für Jahrgang 2020 gesperrt durch:').waitFor();
+  await page.locator('[data-testid=detail]').getByText('Ben (Jg. 2019) – ein Jahrgang drüber (älter)').waitFor();
+  await page.selectOption('select >> nth=2', '2018');
+  assert.equal(await art(5), 'drunter');   // Jg. 2019 ist für 2018 ein Jahrgang drunter
+  assert.equal(await art(17), 'belegt');   // 2020 ist weit weg, aber U8-Kader: Mannschaftsregel
+  const legende = await page.locator('.legende').textContent();
+  assert.match(legende, /Jg\. 2017 \(älter, drüber\)/);
+  assert.match(legende, /Jg\. 2019 \(jünger, drunter\)/);
+  await page.selectOption('select >> nth=2', '');
+  assert.equal(await art(5), 'belegt');     // ohne Jahrgang wie bisher
   await ctx.close();
 });
 

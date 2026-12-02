@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  NUMMERN, aeltesterJahrgang, eigeneKlasse, jahrgangsBelegung, mannschaftsBelegung,
+  NUMMERN, aeltesterJahrgang, eigeneKlasse, jahrgangsBelegung, mannschaftsBelegung, nachbarKlasse, beziehungText,
   saisonText, spielberechtigung,
 } from '../../docs/js/regeln.js';
 
@@ -173,4 +173,22 @@ test('Kaderzeilen enthalten Position und Funktion', () => {
   const b = mannschaftsBelegung(d, 1, 2026);
   assert.deepEqual(b.kader.map((z) => [z.name, z.position, z.funktion]), [['Ben', 'G', 'A'], ['Cora', null, null]]);
   assert.equal(b.belegt.get(1)[0].position, 'G');
+});
+
+test('Nachbarklasse: drüber = älterer, drunter = jüngerer Jahrgang', () => {
+  const j = (...jahre) => jahre.map((geburtsjahr) => ({ geburtsjahr }));
+  assert.equal(nachbarKlasse([], 2020), null);
+  assert.equal(nachbarKlasse(j(2020), 2020), 'gleich');
+  assert.equal(nachbarKlasse(j(2019), 2020), 'drueber');
+  assert.equal(nachbarKlasse(j(2021), 2020), 'drunter');
+  assert.equal(nachbarKlasse(j(2019, 2021), 2020), 'beide');
+  assert.equal(nachbarKlasse(j(2019, 2021, 2020), 2020), 'gleich');   // gleicher Jahrgang geht vor
+  assert.equal(nachbarKlasse(j(2018), 2020), null);                    // zwei Jahre entfernt
+  assert.equal(nachbarKlasse(j(2022), 2020), null);
+});
+
+test('Beziehungstext', () => {
+  assert.equal(beziehungText(2020, 2020), 'gleicher Jahrgang');
+  assert.equal(beziehungText(2019, 2020), 'ein Jahrgang drüber (älter)');
+  assert.equal(beziehungText(2021, 2020), 'ein Jahrgang drunter (jünger)');
 });

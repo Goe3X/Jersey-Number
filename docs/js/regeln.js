@@ -179,3 +179,39 @@ export function jahrgangsBelegung(daten, jahrgang) {
   const frei = NUMMERN.filter((n) => !gesperrt.has(n));
   return { gesperrt, frei };
 }
+
+/** @typedef {'gleich' | 'drueber' | 'drunter' | 'beide'} NachbarKlasse */
+
+/**
+ * Wie belegen Spieler eine Nummer im Verhältnis zu einem Jahrgang?
+ * "drüber" = der ältere Jahrgang (Geburtsjahr - 1), "drunter" = der jüngere (Geburtsjahr + 1).
+ * Der gleiche Jahrgang geht vor; belegen beide Nachbarn die Nummer, ist das Ergebnis "beide".
+ * @param {{ geburtsjahr: number }[]} besitzer
+ * @param {number} jahrgang
+ * @returns {NachbarKlasse | null}
+ */
+export function nachbarKlasse(besitzer, jahrgang) {
+  let drueber = false;
+  let drunter = false;
+  for (const b of besitzer) {
+    const d = b.geburtsjahr - jahrgang;
+    if (d === 0) return 'gleich';
+    if (d === -1) drueber = true;
+    if (d === 1) drunter = true;
+  }
+  if (drueber && drunter) return 'beide';
+  if (drueber) return 'drueber';
+  if (drunter) return 'drunter';
+  return null;
+}
+
+/**
+ * Text zur Beziehung eines Spielers zum gewählten Jahrgang.
+ * @param {number} geburtsjahr
+ * @param {number} jahrgang
+ */
+export function beziehungText(geburtsjahr, jahrgang) {
+  const d = geburtsjahr - jahrgang;
+  if (d === 0) return 'gleicher Jahrgang';
+  return d < 0 ? 'ein Jahrgang drüber (älter)' : 'ein Jahrgang drunter (jünger)';
+}

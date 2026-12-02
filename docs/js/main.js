@@ -12,8 +12,8 @@ if (location.hash) history.replaceState(null, '', location.pathname + location.s
 let loginFehler = start.fehler;
 let loginInfo = '';
 
-/** @type {{ tab: 'mannschaft' | 'jahrgang', saison: number, mannschaftId: number, jahrgang: number, nummer: number | null }} */
-const z = { tab: 'mannschaft', saison: 0, mannschaftId: 0, jahrgang: 0, nummer: null };
+/** @type {{ tab: 'mannschaft' | 'jahrgang', saison: number, mannschaftId: number, jahrgang: number, fuerJahrgang: number | null, nummer: number | null }} */
+const z = { tab: 'mannschaft', saison: 0, mannschaftId: 0, jahrgang: 0, fuerJahrgang: null, nummer: null };
 /** @type {import('./regeln.js').Daten | null} */
 let daten = null;
 /** @type {'keine' | 'lesen' | 'office' | 'admin'} */
