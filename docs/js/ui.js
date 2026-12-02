@@ -6,6 +6,8 @@ import { ROLLEN_TEXT } from './daten.js';
 
 /** @typedef {import('./regeln.js').Daten} Daten */
 
+const POSITION_TEXT = { G: 'Goalie', D: 'Verteidiger', F: 'Stürmer' };
+
 /**
  * @param {string} tag
  * @param {Record<string, any> | null} [attr]
@@ -101,8 +103,9 @@ export function mannschaftAnsicht({ daten, zustand, bei }) {
     return h('button', {
       class: `kachel ${art}${besitzer.length > 1 ? ' konflikt' : ''}`,
       'data-nummer': n, 'data-art': art, 'aria-pressed': zustand.nummer === n,
+      title: n === 1 ? 'Nummer 1: nur für Goalies' : undefined,
       onclick: () => bei({ nummer: zustand.nummer === n ? null : n }),
-    }, String(n));
+    }, String(n), n === 1 ? h('sup', null, 'G') : null);
   });
 
   const detail = h('div', { class: 'karte detail', 'data-testid': 'detail' });
@@ -113,7 +116,7 @@ export function mannschaftAnsicht({ daten, zustand, bei }) {
     detail.append(h('h3', null, `Nummer ${zustand.nummer}`));
     if (bs.length === 0) detail.append(h('span', null, 'In dieser Mannschaft frei.'));
     for (const x of bs) {
-      detail.append(h('div', null, x.typ === 'spieler' ? `${x.name} (Jg. ${x.geburtsjahr})` : `Reserve${x.bemerkung ? `: ${x.bemerkung}` : ''}`));
+      detail.append(h('div', null, x.typ === 'spieler' ? `${x.name} (Jg. ${x.geburtsjahr})${x.position ? ` · ${x.position}` : ''}` : `Reserve${x.bemerkung ? `: ${x.bemerkung}` : ''}`));
     }
   }
 
@@ -121,6 +124,8 @@ export function mannschaftAnsicht({ daten, zustand, bei }) {
   const spielerListe = (liste) => h('ul', { class: 'liste' }, ...liste.map((z) => h('li', null,
     h('span', { class: 'nr' }, z.nummer === null ? '–' : String(z.nummer)),
     h('span', null, `${z.name} `, h('span', { class: 'leise' }, `Jg. ${z.geburtsjahr}`)),
+    z.funktion ? h('span', { class: `funktion ${z.funktion}`, title: z.funktion === 'C' ? 'Kapitän' : 'Assistent' }, z.funktion) : null,
+    z.position ? h('span', { class: `pos ${z.position}`, title: POSITION_TEXT[z.position] }, z.position) : null,
     z.hochgespielt ? h('span', { class: 'tag' }, `spielt hoch (${z.eigeneKlasse})`) : null)));
 
   return h('div', null,
@@ -148,8 +153,9 @@ export function jahrgangAnsicht({ daten, zustand, bei }) {
   const jahre = Array.from({ length: 14 }, (_, i) => aktuell - 4 - i);
   const kacheln = NUMMERN.map((n) => h('button', {
     class: `kachel ${gesperrt.has(n) ? 'belegt' : 'frei'}`, 'data-nummer': n, 'aria-pressed': zustand.nummer === n,
+    title: n === 1 ? 'Nummer 1: nur für Goalies' : undefined,
     onclick: () => bei({ nummer: zustand.nummer === n ? null : n }),
-  }, String(n)));
+  }, String(n), n === 1 ? h('sup', null, 'G') : null));
   const detail = h('div', { class: 'karte detail', 'data-testid': 'detail' });
   if (zustand.nummer === null) {
     detail.append(h('span', { class: 'leise' }, `${frei.length} Nummern frei für Jahrgang ${zustand.jahrgang} (gilt auch für ${zustand.jahrgang - 1} und ${zustand.jahrgang + 1}).`));

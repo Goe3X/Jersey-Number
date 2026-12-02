@@ -3,10 +3,12 @@
 // (Altersgrenze, Hochspielen, Belegung). Durchgesetzt werden die Regeln von der Datenbank.
 
 /** @typedef {{ id: number, name: string, x: number }} Mannschaft */
-/** @typedef {{ id: number, name: string, geburtsjahr: number, aktiv: boolean }} Spieler */
+/** @typedef {'G' | 'D' | 'F'} Position */
+/** @typedef {'C' | 'A'} Funktion */
+/** @typedef {{ id: number, name: string, geburtsjahr: number, aktiv: boolean, spielposition?: Position | null }} Spieler */
 /** @typedef {{ spieler_id: number, nummer: number }} Nummer */
 /** @typedef {'spielberechtigt' | 'training'} KaderArt */
-/** @typedef {{ spieler_id: number, mannschaft_id: number, saison: number, art: KaderArt }} Kader */
+/** @typedef {{ spieler_id: number, mannschaft_id: number, saison: number, art: KaderArt, funktion?: Funktion | null }} Kader */
 /** @typedef {{ id: number, mannschaft_id: number, saison: number, nummer: number, bemerkung: string | null }} Reserve */
 /** @typedef {{ aktuelle_saison: number, max_hochspielen: number }} Einstellung */
 /**
@@ -90,13 +92,15 @@ export function spielberechtigung(geburtsjahr, saison, ziel, mannschaften, maxHo
  * @property {string} name
  * @property {number} geburtsjahr
  * @property {number | null} nummer
+ * @property {Position | null} position
+ * @property {Funktion | null} funktion
  * @property {KaderArt} art
  * @property {string | null} eigeneKlasse
  * @property {boolean} hochgespielt
  */
 
 /**
- * @typedef {{ typ: 'spieler', name: string, geburtsjahr: number, spielerId: number }
+ * @typedef {{ typ: 'spieler', name: string, geburtsjahr: number, spielerId: number, position: Position | null }
  *         | { typ: 'reserve', bemerkung: string | null }} Besitzer
  */
 
@@ -125,6 +129,8 @@ export function mannschaftsBelegung(daten, mannschaftId, saison) {
       name: s.name,
       geburtsjahr: s.geburtsjahr,
       nummer: nummerVon.get(s.id) ?? null,
+      position: s.spielposition ?? null,
+      funktion: k.funktion ?? null,
       art: k.art,
       eigeneKlasse: eigene?.name ?? null,
       hochgespielt: k.art === 'spielberechtigt' && eigene !== null && eigene.x < ziel.x,
@@ -144,7 +150,7 @@ export function mannschaftsBelegung(daten, mannschaftId, saison) {
     belegt.set(nummer, [...(belegt.get(nummer) ?? []), b]);
   };
   for (const z of kader) {
-    if (z.nummer !== null) merke(z.nummer, { typ: 'spieler', name: z.name, geburtsjahr: z.geburtsjahr, spielerId: z.spielerId });
+    if (z.nummer !== null) merke(z.nummer, { typ: 'spieler', name: z.name, geburtsjahr: z.geburtsjahr, spielerId: z.spielerId, position: z.position });
   }
   for (const r of reserven) merke(r.nummer, { typ: 'reserve', bemerkung: r.bemerkung });
 

@@ -22,13 +22,13 @@ const DATEN = {
   einstellung: [{ aktuelle_saison: 2026, max_hochspielen: 1 }],
   spieler: [
     { id: 1, name: 'Anna', geburtsjahr: 2020, aktiv: true },
-    { id: 2, name: 'Ben', geburtsjahr: 2019, aktiv: true },
+    { id: 2, name: 'Ben', geburtsjahr: 2019, aktiv: true, spielposition: 'G' },
     { id: 3, name: '<img src=x onerror=window.__xss=1>', geburtsjahr: 2019, aktiv: true },
   ],
   spielernummer: [{ spieler_id: 1, nummer: 17 }, { spieler_id: 2, nummer: 5 }, { spieler_id: 3, nummer: 9 }],
   kader: [
     { spieler_id: 1, mannschaft_id: 2, saison: 2026, art: 'spielberechtigt' },
-    { spieler_id: 2, mannschaft_id: 2, saison: 2026, art: 'spielberechtigt' },
+    { spieler_id: 2, mannschaft_id: 2, saison: 2026, art: 'spielberechtigt', funktion: 'C' },
     { spieler_id: 3, mannschaft_id: 2, saison: 2026, art: 'training' },
   ],
   reserve: [{ id: 1, mannschaft_id: 2, saison: 2026, nummer: 40, bemerkung: 'Leihtrikot' }],
@@ -131,6 +131,19 @@ test('Mannschaftsraster: Zustände, Hochspielen, Training, Reserve', async () =>
   await page.getByText('Nur Training (1)').waitFor();
   await page.getByText('Leihtrikot').first().waitFor();
   assert.equal(await page.evaluate(() => window.__xss), undefined);
+  await ctx.close();
+});
+
+test('Position und Kapitän werden im Kader angezeigt, Nummer 1 ist als Goalie-Nummer markiert', async () => {
+  const { page, ctx } = await seite({ gespeichert: true });
+  await page.locator('[data-testid=raster]').waitFor();
+  await page.selectOption('select >> nth=1', '2');
+  const ben = page.locator('ul.liste li', { hasText: 'Ben' });
+  assert.equal(await ben.locator('.funktion.C').textContent(), 'C');
+  assert.equal(await ben.locator('.pos.G').textContent(), 'G');
+  assert.equal(await page.locator('.kachel[data-nummer="1"]').getAttribute('title'), 'Nummer 1: nur für Goalies');
+  await page.click('.kachel[data-nummer="5"]');
+  await page.locator('[data-testid=detail]').getByText('Ben (Jg. 2019) · G').waitFor();
   await ctx.close();
 });
 

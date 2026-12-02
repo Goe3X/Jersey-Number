@@ -245,11 +245,12 @@ def test_authenticated_hat_keine_unnoetigen_tabellenrechte(db):
     assert rechte <= {"SELECT", "INSERT", "UPDATE", "DELETE"}
 
 
-def test_nur_zwei_public_funktionen_sind_fuer_authenticated_aufrufbar(db):
+def test_nur_die_vorgesehenen_public_funktionen_sind_aufrufbar(db):
     aufrufbar = {z[0] for z in db.zeilen(
         "select p.proname from pg_proc p join pg_namespace s on s.oid = p.pronamespace "
         "where s.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute');")}
-    assert aufrufbar == {"nummer_vergeben", "freie_nummern"}
+    assert aufrufbar == {"nummer_vergeben", "freie_nummern", "bestand_nummer_setzen",
+                          "bestand_kader", "bestand_reserve"}
 
 
 def test_keine_public_funktion_fuer_anon_aufrufbar(db):

@@ -5,8 +5,12 @@ def frei(db, *args):
     return [int(z[0]) for z in db.zeilen(f"select * from freie_nummern({', '.join(args)});")]
 
 
-def test_leer_alle_1_bis_98(db):
-    assert frei(db, "2019") == list(range(1, 99))
+def test_leer_ohne_position_ist_die_1_gesperrt(db):
+    assert frei(db, "2019") == list(range(2, 99))
+
+
+def test_leer_goalie_bekommt_alle_1_bis_98(db):
+    assert frei(db, "2019", "null", "null", "null", "'G'") == list(range(1, 99))
 
 
 def test_nachbarjahrgaenge_gesperrt_zwei_entfernt_frei(db):

@@ -98,9 +98,10 @@ class Db:
 
     # --- Komfortfunktionen für Testdaten --------------------------------
 
-    def spieler(self, name: str, jahr: int, nummer: int | None = None) -> int:
+    def spieler(self, name: str, jahr: int, nummer: int | None = None, position: str | None = None) -> int:
+        pos = f"'{position}'" if position else "null"
         sid = int(self.val(
-            f"insert into spieler (name, geburtsjahr) values ('{name}', {jahr}) returning id;"))
+            f"insert into spieler (name, geburtsjahr, spielposition) values ('{name}', {jahr}, {pos}) returning id;"))
         if nummer is not None:
             self.run(f"insert into spielernummer (spieler_id, nummer) values ({sid}, {nummer});")
         return sid

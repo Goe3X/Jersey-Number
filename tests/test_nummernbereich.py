@@ -11,7 +11,7 @@ def test_spielernummer_ausserhalb_abgelehnt(db, nummer):
 
 @pytest.mark.parametrize("nummer", [1, 98])
 def test_spielernummer_grenzen_erlaubt(db, nummer):
-    db.spieler("Anna", 2019, nummer)
+    db.spieler("Anna", 2019, nummer, position="G")
 
 
 @pytest.mark.parametrize("nummer", [0, 99])

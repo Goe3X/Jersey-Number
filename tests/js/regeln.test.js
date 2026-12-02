@@ -158,3 +158,19 @@ test('Jahrgangsraster: freie Nummern ergänzen die gesperrten zu 98', () => {
   assert.equal(j.frei.includes(17), false);
   assert.equal(j.frei.includes(18), true);
 });
+
+test('Kaderzeilen enthalten Position und Funktion', () => {
+  const d = {
+    mannschaften: [{ id: 1, name: 'U8', x: 8 }],
+    einstellung: { aktuelle_saison: 2026, max_hochspielen: 1 },
+    spieler: [{ id: 1, name: 'Ben', geburtsjahr: 2019, aktiv: true, spielposition: 'G' },
+              { id: 2, name: 'Cora', geburtsjahr: 2019, aktiv: true }],
+    nummern: [{ spieler_id: 1, nummer: 1 }, { spieler_id: 2, nummer: 7 }],
+    kader: [{ spieler_id: 1, mannschaft_id: 1, saison: 2026, art: 'spielberechtigt', funktion: 'A' },
+            { spieler_id: 2, mannschaft_id: 1, saison: 2026, art: 'spielberechtigt' }],
+    reserve: [],
+  };
+  const b = mannschaftsBelegung(d, 1, 2026);
+  assert.deepEqual(b.kader.map((z) => [z.name, z.position, z.funktion]), [['Ben', 'G', 'A'], ['Cora', null, null]]);
+  assert.equal(b.belegt.get(1)[0].position, 'G');
+});

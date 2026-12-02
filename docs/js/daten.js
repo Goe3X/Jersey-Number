@@ -31,9 +31,9 @@ export async function ladeDaten(client) {
   const [mannschaften, einstellung, spieler, nummern, kader, reserve] = await Promise.all([
     client.getAlle('mannschaft', 'select=id,name,x&order=x'),
     client.getAlle('einstellung', 'select=aktuelle_saison,max_hochspielen'),
-    client.getAlle('spieler', 'select=id,name,geburtsjahr,aktiv&order=name'),
+    client.getAlle('spieler', 'select=id,name,geburtsjahr,aktiv,spielposition&order=name'),
     client.getAlle('spielernummer', 'select=spieler_id,nummer&gueltig_bis=is.null'),
-    client.getAlle('kader', 'select=spieler_id,mannschaft_id,saison,art'),
+    client.getAlle('kader', 'select=spieler_id,mannschaft_id,saison,art,funktion'),
     client.getAlle('reserve', 'select=id,mannschaft_id,saison,nummer,bemerkung&order=nummer'),
   ]);
   if (!einstellung[0]) throw new Error('Einstellungen fehlen in der Datenbank');
