@@ -1,0 +1,10 @@
+{
+  "name": "rueckennummern",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:js": "node --test \"tests/js/*.test.js\"",
+    "test:ui": "node --test \"tests/ui/*.test.mjs\"",
+    "typen": "tsc -p tsconfig.json"
+  }
+}
